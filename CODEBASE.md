@@ -17,7 +17,7 @@
 ├── CHANGELOG.md                       # User-facing release notes
 ├── CODEBASE.md                        # This file — physical implementation mapping
 ├── CONTRIBUTING.md                    # Developer guide: build, test, scripts, release workflow
-├── VERSION                            # Current version string (1.2.2)
+├── VERSION                            # Current version string (1.2.3)
 ├── go.mod                             # Go module definition and dependencies
 ├── go.sum                             # Dependency checksums
 ├── .gitignore                         # Ignored build artifacts and temp files
