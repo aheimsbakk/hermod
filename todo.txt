@@ -1,7 +1,14 @@
-x 2026-11-27 2026-11-27 Adopt snake_case naming default; rename kebab scripts and fix references +naming
-x 2026-11-27 2026-11-27 Complete rules audit: empty error blocks, gitignore, sync script +verify
-x 2026-11-27 2026-11-27 Create CONTRIBUTING.md for dev docs and script usage (rules 24/28) +verify
-x 2026-11-27 2026-11-27 Remove .github/workflows (AGENTS.md bans GitHub workflows) +verify
-x 2026-11-27 2026-11-27 Run build, vet, staticcheck, tests; fix failures +verify
-x 2026-11-27 2026-11-27 Split 8 non-test Go files over 300 lines (rule 16) +verify
-x 2026-11-27 2026-11-27 Update CODEBASE.md and run verify_codebase_sync.sh +verify
+(A) 2026-12-03 Bring internal/config (75.0%) and internal/server (71.2%) coverage to 80% (pre-existing gap) +tests +verify
+x 2026-11-27 2026-11-27 Read newer audit reports after 2026-06-07 summary +security
+x 2026-11-27 2026-11-27 Report consolidated security status +security
+x 2026-11-27 2026-11-27 Spot-check current security-critical code paths +security
+x 2026-11-27 2026-11-27 Verify SUM-04 rate limiter bucket cap in ratelimit.go +security
+x 2026-11-27 2026-11-27 Verify SUM-05 error message leak in relay code +security
+x 2026-11-27 2026-11-27 Verify SUM-06 UDP mux silent drops in network layer +security
+x 2026-11-27 2026-11-27 Verify SUM-07 SafeDestinationPath 9999-collision overwrite +security
+x 2026-11-27 2026-11-27 Verify SUM-09 dropChannel race window +security
+x 2026-12-03 2026-12-03 CI/CD: keep .github/workflows/release.yml unchanged, no .gitlab-ci.yml +ci
+x 2026-12-03 2026-12-03 Memory: GitLab CI ADR; delete stale exception + snake_case entries +memory
+x 2026-12-03 2026-12-03 Rename scripts/ tools to kebab-case; update refs +naming
+x 2026-12-03 2026-12-03 Rename underscore Go and txtar files to kebab-case +naming
+x 2026-12-03 2026-12-03 Run build, vet, tests, verify-codebase-sync.sh; fix failures +verify

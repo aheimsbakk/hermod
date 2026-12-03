@@ -35,7 +35,7 @@ go tool cover -html=cover.out
 ```
 
 All packages target at least 80% test coverage. Enforce it with
-`scripts/check_coverage.sh`.
+`scripts/check-coverage.sh`.
 
 To skip the lint suite during fast iteration, set `HERMOD_SKIP_LINT=1`:
 
@@ -52,74 +52,74 @@ never to `latest`.
 
 All scripts live in `scripts/` and are executable.
 
-### build_release.sh
+### build-release.sh
 
 Cross-compiles one release binary into `dist/`.
 
 ```bash
-scripts/build_release.sh linux amd64          # -> dist/hermod-linux-amd64
-scripts/build_release.sh windows arm64 out/   # -> out/hermod-windows-arm64.exe
+scripts/build-release.sh linux amd64          # -> dist/hermod-linux-amd64
+scripts/build-release.sh windows arm64 out/   # -> out/hermod-windows-arm64.exe
 ```
 
 Arguments: `<os> <arch> [output_dir]`. Supported OS values: linux,
 windows, darwin.
 
-### bump_version.sh
+### bump-version.sh
 
 Bumps the version by `patch`, `minor`, or `major` and syncs every version
 reference: the `VERSION` file, `BLUEPRINT.md`, and
 `internal/cli/version.go`.
 
 ```bash
-scripts/bump_version.sh patch
+scripts/bump-version.sh patch
 ```
 
-### check_coverage.sh
+### check-coverage.sh
 
 Runs per-package coverage and fails if any required package falls below
 the 80% threshold.
 
 ```bash
-scripts/check_coverage.sh
+scripts/check-coverage.sh
 ```
 
-### extract_changelog_entry.sh
+### extract-changelog-entry.sh
 
 Prints the `CHANGELOG.md` entry for one version as markdown, suitable for
 release notes.
 
 ```bash
-scripts/extract_changelog_entry.sh 1.2.0
-scripts/extract_changelog_entry.sh 1.2.0 CHANGELOG.md
+scripts/extract-changelog-entry.sh 1.2.0
+scripts/extract-changelog-entry.sh 1.2.0 CHANGELOG.md
 ```
 
-### validate_changelog.sh
+### validate-changelog.sh
 
 Validates that `CHANGELOG.md` exists and follows the Keep a Changelog
 structure.
 
 ```bash
-scripts/validate_changelog.sh
+scripts/validate-changelog.sh
 ```
 
-### verify_codebase_sync.sh
+### verify-codebase-sync.sh
 
 Validates `CODEBASE.md` against the physical tree: every referenced path
 exists, every `*_test.go` file on disk appears in the Test File Inventory,
 and the version string in `CODEBASE.md` matches the `VERSION` file.
 
 ```bash
-scripts/verify_codebase_sync.sh
+scripts/verify-codebase-sync.sh
 ```
 
 ## Release workflow
 
 1. Run the tests and the verification gate:
-   `go test ./... && scripts/check_coverage.sh &&
-   scripts/validate_changelog.sh && scripts/verify_codebase_sync.sh`
-2. Bump the version: `scripts/bump_version.sh <patch|minor|major>`.
+   `go test ./... && scripts/check-coverage.sh &&
+   scripts/validate-changelog.sh && scripts/verify-codebase-sync.sh`
+2. Bump the version: `scripts/bump-version.sh <patch|minor|major>`.
 3. Add the release entry to `CHANGELOG.md`, then validate it with
-   `scripts/validate_changelog.sh`.
+   `scripts/validate-changelog.sh`.
 4. Push the version tag:
    ```bash
    git tag vX.Y.Z
@@ -128,9 +128,9 @@ scripts/verify_codebase_sync.sh
    `.github/workflows/release.yml` triggers on `vX.Y.Z` tags. It builds
    linux/amd64, linux/arm64, windows/amd64, windows/arm64, and darwin/arm64
    and publishes a GitHub Release with the changelog entry and checksums.
-   This is the only CI workflow permitted — see the exception in
-   `AGENTS.md`.
-5. For local builds only, run `scripts/build_release.sh <os> <arch>`;
+   This workflow is permitted by the project ADR in `docs/memory/`, which
+   overrides the CI/CD clause in `AGENTS.md`.
+5. For local builds only, run `scripts/build-release.sh <os> <arch>`;
    binaries land in `dist/`.
 
 ## Commit conventions
@@ -145,6 +145,6 @@ or fix commit they accompany.
 - `README.md` holds user documentation only; developer guides live here.
 - `BLUEPRINT.md` holds the language-agnostic architecture; `CODEBASE.md`
   maps it to physical files. Update both when architecture or file layout
-  changes, then run `scripts/verify_codebase_sync.sh`.
+  changes, then run `scripts/verify-codebase-sync.sh`.
 - Update `CHANGELOG.md` under the Unreleased section for every user-facing
   change.
