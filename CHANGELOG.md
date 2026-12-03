@@ -5,6 +5,25 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.2.2] - 2026-12-03
+
+- **why:** The agentic framework removed its snake_case naming override and the GitHub Actions exception; the repo must comply with the new rules.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** naming, ci-cd, scripts, compliance
+
+### Changed
+
+- Renamed all files to kebab-case: the six `scripts/` tools, 14 Go source files, 15 test files, and the `commands-help.txtar` fixture
+- CI/CD is governed by a new ADR in `docs/memory/`: `.github/workflows/release.yml` stays unchanged, and GitLab CI/CD is also permitted
+
+### Added
+
+- Memory ADR recording the CI/CD decision (`docs/memory/archive/2026-12-03-cicd-allowed-actions-workflow-retained.md`)
+
+### Removed
+
+- Stale memory entries for the old snake_case default and the superseded workflow exception
+
 ## [v1.2.1] - 2026-11-27
 
 - **why:** Rules audit found eight files over the 300-line cap, duplicated logic, missing developer docs, unpinned lint tools, and stale version/naming declarations. No user-facing behavior change.
