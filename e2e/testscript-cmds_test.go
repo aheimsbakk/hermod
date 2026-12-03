@@ -164,15 +164,22 @@ func cmdTxBackground(ts *testscript.TestScript, neg bool, args []string) {
 	errCh := make(chan error, 1)
 	txArgs := append([]string{"hermod", "tx", "--server", serverURL, "--words", "3"}, args...)
 
+	// Swap the process-wide std handles for output capture. Only this
+	// testscript goroutine writes these variables: tx starts after the swap,
+	// and the deferred restore runs when the script ends, after tx-wait has
+	// joined the tx goroutine. Restoring inside the tx goroutine instead
+	// races with concurrent os.Stderr readers under -race.
 	oldStdout := os.Stdout
 	oldStderr := os.Stderr
+	ts.Defer(func() {
+		os.Stdout = oldStdout
+		os.Stderr = oldStderr
+	})
 	os.Stdout = stdoutW
 	os.Stderr = stdoutW
 	go func() {
 		err := cli.ExecuteArgs(txArgs)
 		stdoutW.Close()
-		os.Stdout = oldStdout
-		os.Stderr = oldStderr
 		errCh <- err
 	}()
 

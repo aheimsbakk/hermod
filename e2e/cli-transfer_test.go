@@ -134,17 +134,23 @@ func cliTransfer(t *testing.T, serverURL, fingerprint string, txArgs []string, s
 		stdoutR.Close()
 	}()
 
-	// Run tx, capturing its stdout and stderr output.
+	// Run tx, capturing its stdout and stderr output. The test goroutine is
+	// the only writer of the process-wide std handles: tx starts after the
+	// swap and the cleanup restore runs after tx is joined below (rx runs on
+	// this goroutine). Restoring inside the tx goroutine instead races with
+	// rx reading os.Stderr through cobra under -race.
 	txErrCh := make(chan error, 1)
 	oldStdout := os.Stdout
 	oldStderr := os.Stderr
+	t.Cleanup(func() {
+		os.Stdout = oldStdout
+		os.Stderr = oldStderr
+	})
 	os.Stdout = stdoutW
 	os.Stderr = stdoutW
 	go func() {
 		err := cli.ExecuteArgs(append([]string{"hermod", "tx", "--server", serverURL, "--words", "3"}, txArgs...))
 		stdoutW.Close()
-		os.Stdout = oldStdout
-		os.Stderr = oldStderr
 		txErrCh <- err
 	}()
 

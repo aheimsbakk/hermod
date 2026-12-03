@@ -57,17 +57,25 @@ func TestRxCancelCleansUpTempFile(t *testing.T) {
 		stdoutR.Close()
 	}()
 
-	// Run tx in background.
-	txErrCh := make(chan error, 1)
+	// Capture tx output by swapping the process-wide std handles. The test
+	// goroutine is the only writer of these variables: tx and rx start after
+	// the swap, and the cleanup restore runs after both goroutines have been
+	// joined below. Restoring inside the tx goroutine instead races with rx
+	// reading os.Stderr through cobra under -race.
 	oldStdout := os.Stdout
 	oldStderr := os.Stderr
+	t.Cleanup(func() {
+		os.Stdout = oldStdout
+		os.Stderr = oldStderr
+	})
 	os.Stdout = stdoutW
 	os.Stderr = stdoutW
+
+	// Run tx in background.
+	txErrCh := make(chan error, 1)
 	go func() {
 		err := cli.ExecuteArgs([]string{"hermod", "tx", "--server", serverURL, "--words", "3", srcPath})
 		stdoutW.Close()
-		os.Stdout = oldStdout
-		os.Stderr = oldStderr
 		txErrCh <- err
 	}()
 
