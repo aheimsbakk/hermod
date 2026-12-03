@@ -1498,7 +1498,6 @@ func TestRunServe_AutoRenewCert(t *testing.T) {
 listen: ":0"
 tls_configuration:
   prefer_curves: [X25519MLKEM768, X25519, CurveP256]
-  cipher_suites: [TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
 server_cert_pem: "%s"
 server_key_pem: "%s"
 trusted_servers: {}

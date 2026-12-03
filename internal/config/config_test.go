@@ -17,9 +17,6 @@ func TestDefault(t *testing.T) {
 	if len(cfg.TLS.PreferCurves) == 0 {
 		t.Fatal("default TLS curves are empty")
 	}
-	if len(cfg.TLS.CipherSuites) == 0 {
-		t.Fatal("default TLS cipher suites are empty")
-	}
 }
 
 func TestSaveLoadRoundtrip(t *testing.T) {
@@ -84,13 +81,6 @@ func TestTLSCurveIDsAllKnown(t *testing.T) {
 	ids := config.TLSCurveIDs([]string{"X25519MLKEM768", "X25519", "CurveP256", "CurveP384", "CurveP521"})
 	if len(ids) != 5 {
 		t.Fatalf("expected 5 curves, got %d", len(ids))
-	}
-}
-
-func TestTLSCipherSuiteIDs(t *testing.T) {
-	ids := config.TLSCipherSuiteIDs([]string{"TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256", "nope"})
-	if len(ids) != 2 {
-		t.Fatalf("expected 2 known suites, got %d", len(ids))
 	}
 }
 

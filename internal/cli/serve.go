@@ -137,7 +137,6 @@ func runServe(listenAddr string, ttl time.Duration, rateLimit, rateBurst float64
 	tlsCfg.Certificates = []tls.Certificate{cert}
 	logDebug("TLS config built",
 		"prefer_curves", cfg.TLS.PreferCurves,
-		"cipher_suites", cfg.TLS.CipherSuites,
 	)
 
 	store := server.NewMemoryStore(maxChannelsPerIP)

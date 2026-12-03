@@ -13,10 +13,13 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// TLSConfig holds curve and cipher preferences.
+// TLSConfig holds key-exchange group preferences. Cipher suites are not
+// configurable: Go ignores tls.Config.CipherSuites for TLS 1.3, which is the
+// protocol's only version in hermod (MinVersion TLS 1.3), and all TLS 1.3 AEAD
+// suites are secure. A removed cipher_suites key in an existing config file is
+// silently ignored on load (yaml.v3 is non-strict).
 type TLSConfig struct {
 	PreferCurves []string `yaml:"prefer_curves"`
-	CipherSuites []string `yaml:"cipher_suites"`
 }
 
 // Config is the top-level application configuration.
@@ -34,7 +37,6 @@ func Default() *Config {
 		ServerURL: "wss://localhost:4376",
 		TLS: TLSConfig{
 			PreferCurves: []string{"X25519MLKEM768"},
-			CipherSuites: []string{"TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"},
 		},
 		TrustedServers: map[string]string{},
 	}
