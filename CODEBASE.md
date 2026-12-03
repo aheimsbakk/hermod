@@ -149,6 +149,7 @@
 │       ├── audit-glm-5-2.md
 │       ├── audit-gpt-5-4-2026-06-11.md
 │       ├── audit-mimo-2-5-2026-06-14.md
+│       ├── audit-red-team-2026-12-03.md # Red-team audit (v1.2.2)
 │       ├── audit-sonnet-4-6-2026-06-11.md
 │       └── report-crypto-soundness-2026-06-14.md
 │
@@ -203,7 +204,7 @@
 | Blueprint Component | Physical File(s) | Responsibility |
 |---------------------|-----------------|----------------|
 | YAML config load/save | `internal/config/config.go` | `Load()`, `Save()`, `Default()`, config directory resolution |
-| TLS config builder | `internal/config/tlsconf.go` | `BuildTLSConfig()`, `TLSCurveIDs()`, `TLSCipherSuiteIDs()` |
+| TLS config builder | `internal/config/tlsconf.go` | `BuildTLSConfig()`, `TLSCurveIDs()` |
 | Server cert generation | `internal/config/cert.go` | `GenerateServerCert()` — self-signed ECDSA P-256, 1-year validity |
 | Server cert renewal | `internal/config/cert.go` | `RenewServerCert()` — same key, new cert (SPKI preserved) |
 | SPKI fingerprint | `internal/config/cert.go` | `PubKeyFingerprint()` — SHA-256 of Subject Public Key Info |

@@ -102,7 +102,6 @@ Token-bucket rate limiter keyed by IP prefix. Bucket keys are HMAC-SHA256(daily 
 server_url: wss://localhost:4376
 tls_configuration:
   prefer_curves: [X25519MLKEM768]
-  cipher_suites: [TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
 server_cert_pem: ""                     # auto-generated on serve
 server_key_pem: ""                      # auto-generated on serve
 trusted_servers:                         # map[serverURL]sha256fingerprint
