@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# scripts/verify_codebase_sync.sh — validate CODEBASE.md against the physical tree.
+# scripts/verify-codebase-sync.sh — validate CODEBASE.md against the physical tree.
 #
 # Checks that every path referenced in CODEBASE.md exists on disk, that every
 # *_test.go file on disk is listed in the Test File Inventory, and that the
 # version string in CODEBASE.md matches the VERSION file.
 #
-# Usage: scripts/verify_codebase_sync.sh
+# Usage: scripts/verify-codebase-sync.sh
 # Exit status: 0 if synced, 1 if drift is detected.
 set -euo pipefail
 

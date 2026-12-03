@@ -1,5 +1,5 @@
 // Progress bar for transfers with a known payload size. Unknown-size
-// streams use streamBar (stream_bar.go).
+// streams use streamBar (stream-bar.go).
 
 package cli
 
