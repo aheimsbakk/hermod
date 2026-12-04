@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.2.4] - 2026-12-04
+
+- **why:** The `v1.2.3` tag build died on `./scripts/build_release.sh: No such file or directory`. The kebab-case rename in `6b42144` renamed the `scripts/` tools but left the release workflow, `AGENTS.md`, and the agent definition pointing at the old snake_case names.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** ci-cd, scripts, regression-test, docs
+
+### Fixed
+
+- `.github/workflows/release.yml` now calls `scripts/build-release.sh` and `scripts/extract-changelog-entry.sh`, the names that exist on disk
+- `AGENTS.md` and `.opencode/agents/vibe.md` now name `scripts/verify-codebase-sync.sh` instead of the removed `verify_codebase_sync.sh`
+
+### Added
+
+- `script-refs_test.go` fails the test suite when any `scripts/*.sh` reference in `release.yml`, `AGENTS.md`, or `vibe.md` points at a missing or non-executable file
+- Memory warning on rename hazards plus an amended CI/CD ADR: "retained workflow" means kept in place, not frozen — fix its references when files move
+
 ## [v1.2.3] - 2026-12-03
 
 - **why:** `tls_configuration.cipher_suites` never took effect: Go ignores `tls.Config.CipherSuites` for TLS 1.3, hermod's only protocol version. The dead knob misled operators into believing a cipher policy was enforced.
