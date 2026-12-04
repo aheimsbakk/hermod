@@ -34,6 +34,12 @@ go test -coverprofile=cover.out ./...
 go tool cover -html=cover.out
 ```
 
+`script-refs_test.go` checks that every `scripts/*.sh` path named in
+`.github/workflows/release.yml`, `AGENTS.md`, and `.opencode/agents/vibe.md`
+exists and is executable. It caught the stale snake_case calls that broke the
+v1.2.3 tag build. If you rename a script, this test tells you which files to
+update.
+
 All packages target at least 80% test coverage. Enforce it with
 `scripts/check-coverage.sh`.
 

@@ -28,5 +28,5 @@ Map abstract architecture to concrete physical files.
 ## Synchronization Protocol
 - **Trigger:** Code changes altering system goals, hierarchy, state, or directory structure.
 - **Action:** Update Blueprint architecture/contracts and Codebase repository maps/paths. Remove orphaned paths.
-- **Verification:** Execute `scripts/verify_codebase_sync.sh` to validate `CODEBASE.md` physical paths.
+- **Verification:** Execute `scripts/verify-codebase-sync.sh` to validate `CODEBASE.md` physical paths.
 - **Requirement:** Synchronization commits must precede final feature/fix commits.

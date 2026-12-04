@@ -35,7 +35,7 @@ You must execute the following steps in exact order before processing any user r
 **DOCUMENTATION & SYNCHRONIZATION:**
 Adhere to the `AGENTS.md` workflow timeline:
 - **Pre-Implementation:** Update `BLUEPRINT.md`, API docs, and protocols *before* writing code for new features or architectural changes. Maintain language-agnostic boundaries. Generic state machine rules and abstract sequential steps are permitted; language-specific pseudocode is prohibited.
-- **Post-Implementation (Synchronization Phase):** Update `CODEBASE.md` to reflect new physical file paths, remove orphaned paths, and execute `scripts/verify_codebase_sync.sh` before final wrap-up. Create the script if it don't exists.
+- **Post-Implementation (Synchronization Phase):** Update `CODEBASE.md` to reflect new physical file paths, remove orphaned paths, and execute `scripts/verify-codebase-sync.sh` before final wrap-up. Create the script if it don't exists.
 
 **WRAP-UP:**
 Do not version or commit during iteration. On the explicit commands "wrap up", "commit", or "done", load and execute the `wrap-up` skill.
