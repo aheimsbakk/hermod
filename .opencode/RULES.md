@@ -1,6 +1,6 @@
 # Master Project Rules
 
-> **Conflict resolution:** When rules conflict, prioritize in this order: **Security (II) > Scoping (I.2) > Architecture (III) > Development (IV) > Documentation (V).**
+> **Conflict resolution:** When rules conflict, prioritize in this order: **Security (II) > Workflow & Scoping (I) > Architecture (III) > Development (IV) > Documentation (V).**
 
 ## I. Workflow & Scoping
 1. **English-Only Artifacts:** All code, variables, comments, commits, and documentation MUST be in professional English, regardless of the chat language used.
@@ -27,8 +27,8 @@
 
 ## IV. Development & Maintenance
 18. **Test-Driven Fixes:** When fixing bugs, reproduce → regression test → fix. If no test framework exists, state that explicitly and skip. Documentation-only or trivial formatting changes do not require a test.
-19. **Verification Gate:** Before completion, run the project's lint, typecheck, and test commands — discovered from configuration, never assumed. Fix or report failures; never finish with failing or skipped checks. If tooling is absent, say so.
-20. **Workspace Hygiene & Gitignore:** The repository MUST remain clean. All temporary AI-generated workflow files (e.g., `.handoff/`), build artifacts, dependency caches, environment files (e.g., `.env`), and virtual environment directories (e.g., `venv/`, `.venv/`) MUST be declared in `.gitignore`. The agent generating the files is responsible for updating `.gitignore` before task completion.
+19. **Verification Gate:** Before completion, run the project's lint, typecheck, and test commands — discovered from configuration, never assumed. Fix or report failures; never finish with failing or skipped checks. If tooling is absent, say so. Grep changed files for task-local shorthand markers and rewrite any findings per the Self-Contained References rule.
+20. **Workspace Hygiene & Gitignore:** The repository MUST remain clean. All temporary AI-generated workflow files (e.g., `.handoff/`), build artifacts, dependency caches, environment files (e.g., `.env`), and virtual environment directories (e.g., `venv/`, `.venv/`) MUST be declared in `.gitignore`. The agent generating the files is responsible for updating `.gitignore` before task completion. Before deleting any planning artifact, grep the repository for its marker vocabulary and rewrite every dangling reference per the Self-Contained References rule.
 21. **Explicit Registry & Asset Tracking:** Whenever you create, rename, or delete files, immediately update any central registries, manifests, index exports, or cache lists that depend on them (e.g., service worker arrays, `__init__.py` exports, router definitions). Never leave orphaned references.
 22. **Backward Compatibility:** Do not break existing callers; use fallbacks for changed signatures. Flag major component replacements with `@deprecated` instead of instant deletion.
 23. **Dependencies:** Use explicit, stable package versions (no `latest` or wildcards). Always sync manifests and lockfiles. Prefer native code over adding small, unnecessary dependencies.
@@ -39,3 +39,4 @@
 26. **Synchronized Docs:** Code and docs must match. Immediately update inline comments, `README.md` (user-facing content), `CONTRIBUTING.md` (developer guides, scripts, tooling), api and protocol documentation, and `.env.example` when changing logic or adding variables.
 27. **Intent-Based Commenting:** Comments must explain the architectural decisions, edge cases, and business logic context (the "why"), rather than reiterating the syntax or mechanics (the "what"). Implement standard documentation blocks (e.g., JSDoc, PEP-257 docstrings) for all public APIs, class definitions, and shared utility functions. Commented-out source code is strictly prohibited; rely on version control for historical reference.
 28. **Documentation Separation:** `README.md` is user documentation only — what the product does and how to use it. Development documentation — setup, build, test, scripts, and contribution workflow — belongs in `CONTRIBUTING.md`. Do not mix the two. Other docs (`BLUEPRINT.md`, `CODEBASE.md`, `CHANGELOG.md`) are unaffected.
+29. **Self-Contained References:** Code, identifiers, and committed documentation MUST NOT cite task-local shorthand — identifiers whose meaning exists only in an ephemeral plan or report (e.g., `F4`, `H1`, `D12`, "case 5"). Instead, state the intent in plain language. A citation to a durable record (issue tracker ID, ADR, changelog entry under version control) MAY supplement the plain statement, but MUST NOT replace it.
