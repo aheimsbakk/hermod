@@ -69,7 +69,7 @@ func DiscoverViaReflector(conn net.PacketConn, serverAddr string, timeout time.D
 
 	// Verify that the phase-1 response comes from the expected reflector
 	// address. This prevents on-path attackers from injecting spoofed
-	// cookie responses (see audit M-02).
+	// cookie responses from a different address.
 	if err := verifyReflectorSource(addr, udpAddr); err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func DiscoverViaReflector(conn net.PacketConn, serverAddr string, timeout time.D
 	}
 
 	// Verify that the phase-2 (address) response comes from the expected
-	// reflector address (see audit M-02).
+	// reflector address.
 	if err := verifyReflectorSource(addr, udpAddr); err != nil {
 		return nil, err
 	}

@@ -26,7 +26,7 @@ type HolePunchResult struct {
 // probeCtx controls the probe-sending goroutine's lifetime separately from
 // the hole-punch timeout. Pass a context that outlives the main ctx so
 // probing continues after HolePunch returns, keeping NAT mappings alive
-// until the caller signals completion (D-02). Pass ctx to use the same
+// until the caller signals completion. Pass ctx to use the same
 // lifetime for both.
 func HolePunch(ctx context.Context, probeCtx context.Context, mux *packetMux, candidates []*net.UDPAddr, probeNonce [32]byte) (*HolePunchResult, error) {
 	if probeCtx == nil {

@@ -97,8 +97,8 @@ func saveToFile(ctx context.Context, r io.Reader, meta *transfer.Metadata, desti
 	}
 
 	tmpPath := transfer.TempPath(destPath)
-	// M4: create temp file with 0o600 permissions and O_EXCL to prevent
-	// silently overwriting a stale temp from a previous crashed transfer.
+	// 0o600 keeps the temp file private; O_EXCL stops a stale temp left behind
+	// by a crashed transfer from being silently overwritten.
 	f, err := os.OpenFile(tmpPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o600)
 	if os.IsExist(err) {
 		// Stale temp file — remove and retry.

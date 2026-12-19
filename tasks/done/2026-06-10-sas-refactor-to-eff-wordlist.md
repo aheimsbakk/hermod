@@ -7,7 +7,7 @@ Replace PGP word lists with EFF Short Wordlist 1 for SAS generation. No backward
 - **Delete** `pgpWordListEven`, `pgpWordListOdd` (256 entries each, ~150 lines)
 - **Rewrite** `SASFromBytes` to draw words from `effShortWordlist` (1,296 entries, already exists in file)
 - Word count: 8 → 6 (keeps ~62 bits of output entropy, close to current ~64)
-- Use the same rejection-sampling approach as `randomWordIndex` but sourced from key material bytes instead of `crypto/rand` — produces deterministic output for a given key material input, no bias (fixes SUM-08)
+- Use the same rejection-sampling approach as `randomWordIndex` but sourced from key material bytes instead of `crypto/rand` — produces deterministic output for a given key material input, no bias
 - Remove double-modulo bias (`% 256` then `% len(list)`)
 - Delete `SASString` if it becomes trivial or unused; inline if only one caller
 

@@ -25,7 +25,7 @@ const maxMessageSize = 65536 // 64 KiB
 type SignalingClient struct {
 	conn      *websocket.Conn
 	ctx       context.Context
-	done      chan struct{} // closed by Close() to unblock WithContext goroutines (L-08)
+	done      chan struct{} // closed by Close() to unblock WithContext goroutines
 	closeOnce sync.Once
 }
 
@@ -57,10 +57,10 @@ func dialSignaling(ctx context.Context, serverURL string, pinnedFingerprint stri
 
 	dialer := websocket.Dialer{
 		TLSClientConfig:  tlsCfg,
-		HandshakeTimeout: 15 * time.Second, // M1: bound the WebSocket handshake
+		HandshakeTimeout: 15 * time.Second, // Bound the handshake so an unresponsive server cannot hang the client.
 	}
 	// Restrict DNS resolution and TCP connections to the requested IP family.
-	// Use the provided context so cancellation propagates to the TCP dial (M3).
+	// Use the provided context so cancellation propagates to the TCP dial.
 	if family == IPFamilyV4 {
 		dialer.NetDial = func(n, addr string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp4", addr)
@@ -99,7 +99,7 @@ func DialSignalingWithFamily(ctx context.Context, serverURL, pinnedFingerprint s
 // sets a past read deadline on the connection to unblock any pending Recv call.
 // The goroutine also exits when the client is closed via Close(), preventing
 // goroutine leaks when a non-cancellable context (e.g. context.Background()) is
-// passed (L-08).
+// passed.
 func (c *SignalingClient) WithContext(ctx context.Context) *SignalingClient {
 	child := &SignalingClient{conn: c.conn, ctx: ctx, done: c.done}
 	go func() {
@@ -124,7 +124,7 @@ func (c *SignalingClient) ctxErr(err error) error {
 }
 
 // Close closes the WebSocket connection and signals any WithContext goroutines
-// to exit, preventing goroutine leaks (L-08).
+// to exit, preventing goroutine leaks.
 func (c *SignalingClient) Close() error {
 	if c == nil {
 		return nil
@@ -160,7 +160,8 @@ func (c *SignalingClient) Allocate(channelID uint16) (publicV4, publicV6 string,
 	}
 	// The server may reply with either MsgOK (the normal response) or MsgReady
 	// (if the receiver already joined before handleAllocate could reply).
-	// Handle both to avoid a non-deterministic hang with -cover (L-09).
+	// Handle both to avoid a non-deterministic hang when the receiver joins
+	// before the server can answer the allocation request.
 	for {
 		resp, err := c.Recv()
 		if err != nil {

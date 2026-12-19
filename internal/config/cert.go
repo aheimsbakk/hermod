@@ -19,7 +19,7 @@ import (
 )
 
 // GenerateServerCert generates a self-signed X.509 cert+key and stores PEM
-// strings in cfg. Uses ECDSA P-256 for fast generation and smaller signatures (L-02).
+// strings in cfg. Uses ECDSA P-256 for fast generation and smaller signatures.
 func GenerateServerCert(cfg *Config) error {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {

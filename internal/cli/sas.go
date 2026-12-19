@@ -52,7 +52,7 @@ var errSASCancelledByPeer = errors.New("the other side cancelled SAS verificatio
 // isSender=false: receiver accepts the SAS stream (QUIC server role).
 //
 // sasContext is bound into TLS ExportKeyingMaterial to couple the SAS to the
-// specific session (L-01). Pass the channel ID bytes.
+// specific session. Pass the channel ID bytes.
 // User input is read from /dev/tty so that piped stdin does not interfere.
 func performSASCoordinated(ctx context.Context, conn *quic.Conn, tlsState tls.ConnectionState, isSender bool, sasContext []byte) error {
 	tty, err := openTTYFunc()
@@ -173,7 +173,7 @@ func performSASCoordinatedWith(ctx context.Context, conn sasStreamConn, tlsState
 
 // promptSASVerificationFrom shows the SAS + identicon and reads the answer from r.
 // sasContext is bound into TLS ExportKeyingMaterial to couple the SAS to the
-// specific session (L-01). Pass the channel ID bytes; nil is accepted.
+// specific session. Pass the channel ID bytes; nil is accepted.
 // Separating the reader makes this testable without a real terminal.
 func promptSASVerificationFrom(ctx context.Context, tlsState tls.ConnectionState, r io.Reader, sasContext []byte) (bool, error) {
 	material, err := tlsState.ExportKeyingMaterial("hermod-sas-v1", sasContext, 32)

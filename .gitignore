@@ -23,8 +23,10 @@ cover*.out
 # OS
 .DS_Store
 
-# todo.txt temp files
+# todo.txt task list and archive (local planning scratch, not tracked)
+todo.txt
 todo.txt.tmp
+done.txt
 
 # Old worklogs (migrated to CHANGELOG.md)
 docs/worklogs/

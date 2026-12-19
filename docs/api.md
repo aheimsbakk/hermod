@@ -162,7 +162,7 @@ sampling. The output is deterministic for the same input.
 ```go
 func Identicon(b []byte) (string, error)
 ```
-Returns a small ASCII art identicon derived from `b`. Returns an error if `b` is shorter than 16 bytes (H-03).
+Returns a small ASCII art identicon derived from `b`. Returns an error if `b` is shorter than 16 bytes.
 
 ---
 

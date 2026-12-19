@@ -40,6 +40,14 @@ exists and is executable. It caught the stale snake_case calls that broke the
 v1.2.3 tag build. If you rename a script, this test tells you which files to
 update.
 
+`shorthand-refs_test.go` fails when a Go source file cites an audit finding
+label — a short uppercase code with a number. Write the reason in the comment
+instead. A citation to a durable record (an audit report path in
+`docs/audits/`, an issue, a changelog entry) may add context, but it never
+replaces the plain statement. The allow list covers standards names (`P-256`,
+`SHA-256`, `KEM-768`) and RFC 9380 test-vector labels; extend it only for names
+of that kind.
+
 All packages target at least 80% test coverage. Enforce it with
 `scripts/check-coverage.sh`.
 

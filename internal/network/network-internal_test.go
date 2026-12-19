@@ -766,11 +766,11 @@ func TestDialAndListenQUIC(t *testing.T) {
 	}
 }
 
-// --- DiscoverViaReflector (M-02 audit fix) ---
+// --- DiscoverViaReflector (reflector source-address checks) ---
 
 // TestDiscoverViaReflector_WrongSourcePhase1 verifies that a phase-1 cookie
 // response from an unexpected source address is rejected, preventing an
-// on-path attacker from injecting a spoofed cookie response (audit M-02).
+// on-path attacker from injecting a spoofed cookie response.
 func TestDiscoverViaReflector_WrongSourcePhase1(t *testing.T) {
 	stub := newStubPacketConn()
 	serverAddr := "127.0.0.1:12345"
@@ -795,7 +795,7 @@ func TestDiscoverViaReflector_WrongSourcePhase1(t *testing.T) {
 // TestDiscoverViaReflector_WrongSourcePhase2 verifies that a phase-2 address
 // response from an unexpected source is rejected. An attacker who observed the
 // cleartext cookie in phase 1 could forge a phase-2 response; source-address
-// verification prevents this (audit M-02).
+// verification prevents this.
 func TestDiscoverViaReflector_WrongSourcePhase2(t *testing.T) {
 	stub := newStubPacketConn()
 	serverAddr := "127.0.0.1:12345"

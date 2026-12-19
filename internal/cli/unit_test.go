@@ -224,7 +224,7 @@ func TestSaveToFile_Success(t *testing.T) {
 	if hash != meta.SHA256 {
 		t.Fatalf("hash: %s, expected %s", hash, meta.SHA256)
 	}
-	// Caller must rename after verification (new contract, M-07).
+	// Caller must rename after verification (new contract).
 	if err := os.Rename(tmpPath, destPath); err != nil {
 		t.Fatalf("rename: %v", err)
 	}
@@ -258,7 +258,7 @@ func TestSaveToFile_FilePath(t *testing.T) {
 	if hash != meta.SHA256 {
 		t.Fatalf("hash: %s, expected %s", hash, meta.SHA256)
 	}
-	// Caller must rename after verification (new contract, M-07).
+	// Caller must rename after verification (new contract).
 	if err := os.Rename(tmpPath, destPath); err != nil {
 		t.Fatalf("rename: %v", err)
 	}
@@ -1551,9 +1551,9 @@ func escapeYAMLString(s string) string {
 	return s
 }
 
-// TestServeListenAddrOverrideEmptyListenV4 verifies that the listen-address
-// guard does not panic when the address is empty and -4 is active (L-10
-// regression). The original code indexed listenAddr[0] without a length check.
+// TestServeListenAddrOverrideEmptyListenV4 is a regression test for the
+// listen-address guard panicking when the address is empty and -4 is active.
+// The original code indexed listenAddr[0] without a length check.
 func TestServeListenAddrOverrideEmptyListenV4(t *testing.T) {
 	ipv4Only.Store(true)
 	defer ipv4Only.Store(false)
@@ -1569,7 +1569,7 @@ func TestServeListenAddrOverrideEmptyListenV4(t *testing.T) {
 }
 
 // TestServeListenAddrOverrideEmptyListenV6 verifies no panic with empty
-// address and -6 active (L-10 regression).
+// address and -6 active.
 func TestServeListenAddrOverrideEmptyListenV6(t *testing.T) {
 	ipv6Only.Store(true)
 	defer ipv6Only.Store(false)

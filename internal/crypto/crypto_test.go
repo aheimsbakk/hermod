@@ -581,10 +581,10 @@ func TestHybridKEMWrongKey(t *testing.T) {
 // secret derivation. Two sessions that both use the same role ("sender")
 // must NOT derive the same shared secret when each completes with the other's
 // public message — the role-ordered transcript must break the symmetry.
-// This test fails before the H-01 fix (role is silently dropped → both K's
-// are equal) and passes after (role-ordered transcript makes them differ).
+// It fails when the role is dropped from the transcript (both sessions then
+// derive equal secrets) and passes with the role-ordered transcript.
 func TestCPaceRoleSeparation(t *testing.T) {
-	const password = "test-password-h01"
+	const password = "test-password-role-separation"
 	const channelID uint16 = 99
 
 	// Both sessions use the same role — misconfiguration / reflection scenario.
@@ -612,7 +612,7 @@ func TestCPaceRoleSeparation(t *testing.T) {
 	// since both sessions identify themselves as "sender", the byte order
 	// differs (k1 hashes pub1||pub2 while k2 hashes pub2||pub1), so k1 ≠ k2.
 	if bytes.Equal(k1, k2) {
-		t.Fatal("H-01 role separation: two 'sender' sessions derived the same " +
+		t.Fatal("role separation: two 'sender' sessions derived the same " +
 			"shared secret — role is not bound into the ISK derivation")
 	}
 }

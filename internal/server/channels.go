@@ -77,7 +77,7 @@ func (s *Server) handleAllocate(conn *websocket.Conn, remoteAddr string, channel
 	// expired. This prevents a stale sender slot from being matched to a new
 	// receiver. Build a survivor slice instead of mutating in place — the
 	// old swap-with-last pattern panics when two or more entries are removed
-	// because the range iterator advances past the shrinking slice (M-01).
+	// because the range iterator advances past the shrinking slice.
 	s.mu.Lock()
 	survivors := make([]*wsConn, 0, len(s.waiters[channelID]))
 	for _, w := range s.waiters[channelID] {
@@ -133,7 +133,7 @@ func (s *Server) handleAllocate(conn *websocket.Conn, remoteAddr string, channel
 func (s *Server) handleJoin(conn *websocket.Conn, remoteAddr string, channelID uint16, _ []byte) {
 	s.logger.Debug("Receiver joining channel", "channel_id", channelID, "remote_addr", remoteAddr)
 
-	// Rate-limit join attempts per-IP to slow channel enumeration (L-09).
+	// Rate-limit join attempts per-IP to slow channel enumeration.
 	if !s.joinRL.Allow(remoteAddr) {
 		s.logger.Warn("Join rate-limited", "channel_id", channelID, "remote_addr", remoteAddr)
 		writeError(conn, "operation failed")

@@ -84,8 +84,8 @@ func dialTestWS(t *testing.T, addr string) *websocket.Conn {
 	return conn
 }
 
-// TestServerConcurrentJoinRejectsDuplicateReceiver verifies the C-01 fix:
-// two concurrent Join requests for the same channel cannot both succeed.
+// TestServerConcurrentJoinRejectsDuplicateReceiver verifies that two
+// concurrent Join requests for the same channel cannot both succeed.
 // Receivers stay connected after joining to prevent the relay cleanup from
 // removing them from the waiters list before the second joiner checks.
 func TestServerConcurrentJoinRejectsDuplicateReceiver(t *testing.T) {

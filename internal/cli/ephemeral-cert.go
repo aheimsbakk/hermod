@@ -14,7 +14,7 @@ import (
 )
 
 // generateEphemeralCert generates a short-lived self-signed X.509 cert and key.
-// Uses ECDSA P-256 for fast key generation and smaller signatures (L-02).
+// Uses ECDSA P-256 for fast key generation and smaller signatures.
 // Returns the *x509.Certificate, crypto.PrivateKey, DER bytes, and error.
 func generateEphemeralCert() (*x509.Certificate, interface{}, []byte, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)

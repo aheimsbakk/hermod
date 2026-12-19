@@ -84,9 +84,9 @@ func startInternalTestServer(t *testing.T) (string, *Server, func()) {
 	return addr, srv, cancel
 }
 
-// TestStaleWaiterCleanupNoPanic verifies that handleAllocate does not panic
-// when two or more stale waiter entries exist for a channel (M-01 regression
-// test). The old code mutated the slice in place while iterating with range,
+// TestStaleWaiterCleanupNoPanic is a regression test for handleAllocate
+// panicking when two or more stale waiter entries exist for a channel.
+// The old code mutated the slice in place while iterating with range,
 // causing an index-out-of-range panic on the second removal.
 func TestStaleWaiterCleanupNoPanic(t *testing.T) {
 	addr, srv, cancel := startInternalTestServer(t)
@@ -215,8 +215,8 @@ func TestStaleWaiterCleanupNoStaleEntries(t *testing.T) {
 }
 
 // TestStaleWaiterCleanupThreeStale verifies the survivor-slice approach
-// correctly handles three stale entries (more than the minimum two that
-// triggered the M-01 panic).
+// correctly handles three stale entries — more than the minimum two that
+// triggered the original index-out-of-range panic.
 func TestStaleWaiterCleanupThreeStale(t *testing.T) {
 	addr, srv, cancel := startInternalTestServer(t)
 	defer cancel()
@@ -271,7 +271,7 @@ func TestStaleWaiterCleanupThreeStale(t *testing.T) {
 // TestDropChannelReleasesStoreEntry verifies that dropChannel deletes the
 // channel from the store while holding s.mu, preventing a race where a new
 // allocation with the same ID could be deleted by a deferred DeleteChannel
-// (L-07 / SUM-09 regression test).
+// regression test.
 func TestDropChannelReleasesStoreEntry(t *testing.T) {
 	_, srv, cancel := startInternalTestServer(t)
 	defer cancel()
@@ -304,7 +304,7 @@ func TestDropChannelReleasesStoreEntry(t *testing.T) {
 // TestRelayErrorGenericMessage verifies that the relay loop sends the same
 // generic error message regardless of whether the CPace failure limit has
 // been reached. This prevents the server from leaking failure-counter state
-// through error text (L-08 / SUM-05).
+// through error text.
 func TestRelayErrorGenericMessage(t *testing.T) {
 	addr, _, cancel := startInternalTestServer(t)
 	defer cancel()

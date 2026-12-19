@@ -51,7 +51,7 @@ func FetchServerFingerprint(ctx context.Context, serverURL string, pinnedFingerp
 
 	transport := &http.Transport{TLSClientConfig: tlsCfg}
 	// Restrict DNS resolution and TCP connections to the requested IP family.
-	// Use the provided context so cancellation propagates to the TCP dial (M3).
+	// Use the provided context so cancellation propagates to the TCP dial.
 	if family == IPFamilyV4 {
 		transport.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "tcp4", addr)
@@ -79,7 +79,8 @@ func FetchServerFingerprint(ctx context.Context, serverURL string, pinnedFingerp
 		return "", fmt.Errorf("certificate endpoint returned %s", resp.Status)
 	}
 
-	// M2: limit certificate response to 8 KB (a valid PEM cert is at most ~2 KB).
+	// Cap the response at 8 KB — a valid PEM cert is at most ~2 KB, so a
+	// larger body is not a certificate and must not be buffered.
 	certPEM, err := io.ReadAll(io.LimitReader(resp.Body, 8192))
 	if err != nil {
 		return "", fmt.Errorf("read cert response: %w", err)

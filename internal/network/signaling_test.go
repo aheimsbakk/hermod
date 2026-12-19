@@ -299,7 +299,7 @@ func TestJoinDuplicateReceiverRejected(t *testing.T) {
 		t.Fatalf("first receiver join: %v", err)
 	}
 
-	// Second receiver joins same channel — must be rejected (L-04)
+	// Second receiver joins the same channel — must be rejected.
 	r2, err := network.DialSignalingWithFamily(ctx, serverURL, "", network.IPFamilyAny)
 	if err != nil {
 		t.Fatalf("dial r2: %v", err)
@@ -307,7 +307,7 @@ func TestJoinDuplicateReceiverRejected(t *testing.T) {
 	defer r2.Close()
 	_, _, err = r2.Join(7777)
 	if err == nil {
-		t.Fatal("expected error when second receiver joins the same channel (L-04)")
+		t.Fatal("expected error when second receiver joins the same channel")
 	}
 }
 

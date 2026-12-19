@@ -182,7 +182,7 @@ func marshalPoint(x, y *big.Int) []byte {
 }
 
 // randScalar generates a uniformly random scalar in [1, n-1] using rejection
-// sampling (L-03). A 32-byte random value is accepted only if it falls in
+// sampling. A 32-byte random value is accepted only if it falls in
 // [1, n-1]; otherwise a new value is drawn. This is unbiased and correctly
 // communicates the algorithm's intent, unlike the former modular-reduction
 // approach whose retry loop could never fire.

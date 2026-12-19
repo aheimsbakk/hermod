@@ -5,6 +5,34 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.2.5] - 2026-12-19
+
+- **why:** Audit finding codes had been copied into code comments, test failure messages, and release notes. A code means nothing without the report that assigned it, and two audits reused the same labels for different problems — one comment annotated a join rate limit with a code that described an unrelated UDP mux issue.
+- **model:** kompis/qwen3.8-flash-next-unsloth-ud-q3_k_xl
+- **tags:** docs, comments, testing, repo-hygiene
+
+### Added
+
+- `shorthand-refs_test.go` fails the suite when a Go file cites a finding label or defers its reasoning to an audit report. Standards names (`P-256`, `SHA-256`, `KEM-768`) and RFC 9380 test-vector labels stay on the allow list
+- `CONTRIBUTING.md` documents the rule and when to extend the allow list
+- Memory entry recording the plain-language comment rule and where the guard applies
+
+### Changed
+
+- 35 comment lines in `internal/network/`, `internal/server/`, `internal/cli/`, `internal/config/`, and `internal/crypto/` state the reason instead of a finding code
+- Test failure text in `internal/crypto/crypto_test.go` and `internal/network/signaling_test.go` no longer prints finding codes
+- `tasks/done/2026-06-07-fix-audit.md` now lists what each fix actually changed, with paths that exist today
+- `CHANGELOG.md` historical entries lost their finding labels; the v0.16.1 section names `docs/audits/audit-sonnet-4-6-2026-06-11.md`, corrects its finding range, and records the certificate response size limit that had been left out
+
+### Fixed
+
+- `internal/server/channels.go` annotated the per-IP join rate limit with a code that described an unrelated UDP mux buffer problem
+- 12 `CHANGELOG.md` file paths still used pre-rename snake_case names and pointed at nothing
+
+### Removed
+
+- `todo.txt` is no longer tracked. `.gitignore` now covers `todo.txt`, `todo.txt.tmp`, and `done.txt`
+
 ## [v1.2.4] - 2026-12-04
 
 - **why:** The `v1.2.3` tag build died on `./scripts/build_release.sh: No such file or directory`. The kebab-case rename in `6b42144` renamed the `scripts/` tools but left the release workflow, `AGENTS.md`, and the agent definition pointing at the old snake_case names.
@@ -129,16 +157,16 @@ if err != nil {
 
 ### Security
 
-- Block spoofed UDP reflector responses by verifying the source address matches the expected server (`internal/network/stun.go`, M-02)
-- Prevent URL variants from skipping trust checks — all URLs normalize to `scheme://host:port` before store and lookup (`internal/config/config.go`, M-03)
-- Stop server crash from index-out-of-range panic in stale-waiter cleanup by using a survivor-slice pattern (`internal/server/server.go`, M-01)
+- Block spoofed UDP reflector responses by verifying the source address matches the expected server (`internal/network/stun.go`)
+- Prevent URL variants from skipping trust checks — all URLs normalize to `scheme://host:port` before store and lookup (`internal/config/config.go`)
+- Stop server crash from index-out-of-range panic in stale-waiter cleanup by using a survivor-slice pattern (`internal/server/server.go`)
 
 ### Fixed
 
-- Race condition in `dropChannel`: `DeleteChannel` now runs inside the mutex lock (`internal/server/server.go`, L-07)
-- Information leak through relay error message: uses a single message for all CPace failures (`internal/server/server.go`, L-08)
-- Silent file overwrite: `SafeDestinationPath` returns an error when all 9,999 numbered copies exist (`pkg/transfer/transfer.go`, L-06)
-- Index-out-of-range panic with empty `listenAddr`: adds a length check before accessing the first character (`internal/cli/serve.go`, L-10)
+- Race condition in `dropChannel`: `DeleteChannel` now runs inside the mutex lock (`internal/server/server.go`)
+- Information leak through relay error message: uses a single message for all CPace failures (`internal/server/server.go`)
+- Silent file overwrite: `SafeDestinationPath` returns an error when all 9,999 numbered copies exist (`pkg/transfer/transfer.go`)
+- Index-out-of-range panic with empty `listenAddr`: adds a length check before accessing the first character (`internal/cli/serve.go`)
 
 ### Changed
 
@@ -151,7 +179,7 @@ if err != nil {
 - `NormalizeServerURL(serverURL string) (string, error)` — turns URLs into `scheme://host:port`, drops path and query, lowercases host, sets default scheme to `wss` and default port to `4376` (`internal/config/config.go`)
 - `verifyReflectorSource` — checks UDP response source matches the expected reflector address (`internal/network/stun.go`)
 - Audit document `docs/audits/audit-glm-5-2.md` with all 7 findings and how they were fixed
-- Regression tests for all M-01, M-02, M-03, L-06, L-07, L-08, and L-10 fixes
+- Regression tests covering every fix in this release
 - `CODEBASE.md` with physical file-to-component mappings
 
 ## [v1.0.5] - 2026-06-21
@@ -209,7 +237,7 @@ if err != nil {
 
 ### Added
 
-- `TestServerTTLControlsWSIdleTimeout` verifies that the WebSocket idle timeout matches the configured TTL (`internal/server/server_ws_test.go`)
+- `TestServerTTLControlsWSIdleTimeout` verifies that the WebSocket idle timeout matches the configured TTL (`internal/server/server-ws_test.go`)
 
 ## [v1.0.1] - 2026-06-13
 
@@ -220,7 +248,7 @@ if err != nil {
 ### Fixed
 
 - Stream bar and no-bar transfers no longer print a blank line before the cancel error message — `bar.Finish()` and the cancel handler produced two consecutive newlines (`internal/cli/tx.go`, `internal/cli/rx.go`)
-- Added `TestCancelBlankLine` unit test covering stream bar, no-bar, and hash bar cancel output (`internal/cli/cancel_blank_line_test.go`)
+- Added `TestCancelBlankLine` unit test covering stream bar, no-bar, and hash bar cancel output (`internal/cli/cancel-blank-line_test.go`)
 
 ### Changed
 
@@ -243,12 +271,12 @@ if err != nil {
 ### Changed
 
 - SAS verification results logged at info level with structured `reason` key for all outcomes (confirmed, rejected, both rejected, cancelled by either side) — replaces silent rejection paths (`internal/cli/tx.go`)
-- All signaling test callers updated for new `NewMemoryStore(int)` constructor and `AllocateChannel(id, ttl, remoteAddr)` interface signature (`e2e/`, `internal/network/signaling_test.go`, `internal/cli/transfer_integration_test.go`, `internal/cli/unit_test.go`)
+- All signaling test callers updated for new `NewMemoryStore(int)` constructor and `AllocateChannel(id, ttl, remoteAddr)` interface signature (`e2e/`, `internal/network/signaling_test.go`, `internal/cli/transfer-integration_test.go`, `internal/cli/unit_test.go`)
 - Updated BLUEPRINT.md, README.md flag table, and docs/api.md for the per-IP channel cap architecture and constant
 
 ### Fixed
 
-- Race-detector flakiness in `TestServerCertRateLimitIsolation` and `TestServerJoinRateLimitBlocksEnumeration` — reduced burst rate from 100/s to 0.001/s so token bucket does not refill during test (`internal/server/server_ws_test.go`)
+- Race-detector flakiness in `TestServerCertRateLimitIsolation` and `TestServerJoinRateLimitBlocksEnumeration` — reduced burst rate from 100/s to 0.001/s so token bucket does not refill during test (`internal/server/server-ws_test.go`)
 - Column count in security properties table in README.md
 
 ### Removed
@@ -310,7 +338,7 @@ if err != nil {
 
 ### Added
 
-- CGNAT address discovery via server UDP reflection with two-phase HMAC cookie handshake — detects external UDP address before endpoint bundle exchange, critical for Carrier-Grade NAT where UDP port differs from WebSocket TCP port (`internal/server/udp_reflect.go`, `internal/network/stun.go`)
+- CGNAT address discovery via server UDP reflection with two-phase HMAC cookie handshake — detects external UDP address before endpoint bundle exchange, critical for Carrier-Grade NAT where UDP port differs from WebSocket TCP port (`internal/server/udp-reflect.go`, `internal/network/stun.go`)
 - `DiscoverViaReflector()` client function to perform the cookie handshake, with fallback to server-reported WebSocket IP + local port on failure (`internal/network/stun.go`)
 - `lint_test.go` — runs `deadcode` and `staticcheck` (U1000) as part of `go test ./...`, skippable via `HERMOD_SKIP_LINT`
 - Re-exposed `DialQUIC()` and `ListenQUIC()` as exported API for direct use by tx/rx (replacing internal `RaceQUIC`)
@@ -319,16 +347,16 @@ if err != nil {
 
 - `-4`/`-6` flag descriptions updated from "Use IPv4/IPv6 only for hole punching" to "Restrict to IPv4/IPv6 only for listen address, signaling connection, and hole punching" — accurate for all subcommands (`internal/cli/root.go`)
 - IPv4/IPv6 caveats documented in README under `serve`: `-6` does not isolate to IPv6 on default Linux (`IPV6_V6ONLY=0`); explicit `--listen` silently ignores `-4`/`-6`; cross-subcommand effect clarified
-- All log and user-facing messages reviewed for clear language: removed internal jargon ("cookie req", "SHA-256 mismatch", "sender hash"), removed `[CERT EXPIRY]` prefix noise, fixed inconsistent casing in `logWarn` calls, replaced `"day(s)"` with `"days"` in cert expiry warnings, clarified error messages with next steps (`internal/cli/rx.go`, `internal/cli/tx.go`, `internal/cli/serve.go`, `internal/server/server.go`, `internal/server/udp_reflect.go`, `internal/server/ratelimit.go`, `internal/config/config.go`, `pkg/transfer/transfer.go`)
+- All log and user-facing messages reviewed for clear language: removed internal jargon ("cookie req", "SHA-256 mismatch", "sender hash"), removed `[CERT EXPIRY]` prefix noise, fixed inconsistent casing in `logWarn` calls, replaced `"day(s)"` with `"days"` in cert expiry warnings, clarified error messages with next steps (`internal/cli/rx.go`, `internal/cli/tx.go`, `internal/cli/serve.go`, `internal/server/server.go`, `internal/server/udp-reflect.go`, `internal/server/ratelimit.go`, `internal/config/config.go`, `pkg/transfer/transfer.go`)
 
 ### Removed
 
 - Dead methods: `CPaceSession.SharedK()`, `CPaceSession.PubMessage()`, `X25519PubBytes()` (`internal/crypto/crypto.go`)
-- Dead variable `p256Two` (`internal/crypto/hash_to_curve.go`)
+- Dead variable `p256Two` (`internal/crypto/hash-to-curve.go`)
 - Dead STUN code: `DiscoverExternalAddress()`, `parseSTUNResponse()`, `parseXORMappedAddress()`, `xorMagicIP()`, `xorMagicPort()`, `decodeXORMappedAddress()`, `DefaultSTUNServer`, `ReflectRequest`, `stunTXID` type, and all STUN protocol constants (`internal/network/stun.go`)
 - Dead method `Server.Addr()` (`internal/server/server.go`)
 - Dead types `quicConnectionState` and `jsonPayload` (`internal/cli/tx.go`)
-- Legacy UDP reflection `0x00` single-byte probe handler — all clients now use the cookie protocol (`internal/server/udp_reflect.go`)
+- Legacy UDP reflection `0x00` single-byte probe handler — all clients now use the cookie protocol (`internal/server/udp-reflect.go`)
 - Legacy direct-address response parsing in `DiscoverViaReflector` — all servers now use the cookie protocol (`internal/network/stun.go`)
 
 ### Fixed
@@ -391,37 +419,38 @@ if err != nil {
 
 ### Changed
 
-- Removed all audit document cross-references (e.g. `(H-01)`, `(M-07)`) from code comments across `internal/cli/`, `internal/config/`, `internal/crypto/`, `internal/network/`, `internal/server/`, and `pkg/transfer/` — comments now explain intent directly without external references
+- Removed audit finding cross-references from code comments across `internal/cli/`, `internal/config/`, `internal/crypto/`, `internal/network/`, `internal/server/`, and `pkg/transfer/` — comments now explain intent directly without external references. The removal was incomplete: labels survived in test files and in `internal/network/network-internal_test.go`, and a later cleanup removed them and added `shorthand-refs_test.go` to stop new ones
 
 ## [v0.16.1] - 2026-06-11
 
-- **why:** Resolve security audit findings (H1–H5, M1–M5, L1–L5) — HTTP timeouts, constant-time ECDH, RFC 9380 DST compliance, concurrent write safety, context propagation, and defense-in-depth hardening
+- **why:** Resolve the security audit findings recorded in `docs/audits/audit-sonnet-4-6-2026-06-11.md` — HTTP timeouts, constant-time ECDH, RFC 9380 DST compliance, concurrent write safety, context propagation, and defense-in-depth hardening
 - **model:** opencode/deepseek-v4-flash
 - **tags:** security, audit, crypto, network, server
 
 ### Security
 
-- **H1:** Added `ReadHeaderTimeout=10s`, `ReadTimeout=30s`, `WriteTimeout=30s`, `IdleTimeout=120s` to HTTP server — prevents Slowloris DoS (`internal/server/server.go`)
-- **H2:** Replaced deprecated `crypto/elliptic.ScalarMult` with `crypto/ecdh.P256()` — constant-time scalar multiplication using stdlib only (`internal/crypto/crypto.go`)
-- **H3:** Replaced DST truncation with SHA-256("H2C-OVERSIZE-DST-" \|\| DST) per RFC 9380 §3.1 — fixes collision on passwords >236 bytes (`internal/crypto/hash_to_curve.go`)
-- **H4:** Moved `WriteJSON` inside mutex in `dropChannel` — prevents Gorilla WebSocket panic on concurrent writes (`internal/server/server.go`)
+- Added `ReadHeaderTimeout=10s`, `ReadTimeout=30s`, `WriteTimeout=30s`, `IdleTimeout=120s` to HTTP server — prevents Slowloris DoS (`internal/server/server.go`)
+- Replaced deprecated `crypto/elliptic.ScalarMult` with `crypto/ecdh.P256()` — constant-time scalar multiplication using stdlib only (`internal/crypto/crypto.go`)
+- Replaced DST truncation with SHA-256("H2C-OVERSIZE-DST-" \|\| DST) per RFC 9380 §3.1 — fixes collision on passwords >236 bytes (`internal/crypto/hash-to-curve.go`)
+- Moved `WriteJSON` inside mutex in `dropChannel` — prevents Gorilla WebSocket panic on concurrent writes (`internal/server/server.go`)
 
 ### Changed
 
-- **M1:** `DialSignaling`, `DialSignalingWithFamily`, `FetchServerFingerprint` now accept `ctx context.Context` — SIGINT cancels in-progress dials. `HandshakeTimeout` set to 15s (`internal/network/signaling.go`; updated all callers)
-- **M3:** `DialContext` callbacks use `net.Dialer{}.DialContext(ctx, ...)` instead of `net.Dial(...)` — context cancellation propagates to TCP dial (`internal/network/signaling.go`)
-- **M4:** Temp files created with `0o600` + `O_EXCL` instead of `os.Create` — prevents world-readable temp files and silent truncation of stale temps (`internal/cli/rx.go`)
-- **M5:** Warning logged when `ws://` scheme is used — alerts user to unencrypted signaling (`internal/network/signaling.go`)
-- **L1:** KindText input redacted to `<redacted>` in debug logs — prevents secret leakage via stderr (`internal/cli/tx.go`)
-- **L2:** Added `readLenPrefixedMax()` with 256-byte limit for trailing hash stream — prevents 1 MiB allocation on corrupt input (`internal/cli/rx.go`)
-- **L3:** Ephemeral QUIC cert `NotAfter` reduced from 24h to 2h — limits exposure window on leaked key (`internal/cli/tx.go`)
-- **L4:** Windows config path uses `os.UserConfigDir()` instead of `os.Getenv("APPDATA")` — handles unset/tampered `APPDATA` gracefully (`internal/config/config.go`)
-- **L5:** `writeError` logs failures at `slog.Debug` instead of silent discard (`internal/server/server.go`)
+- `DialSignaling`, `DialSignalingWithFamily`, `FetchServerFingerprint` now accept `ctx context.Context` — SIGINT cancels in-progress dials. `HandshakeTimeout` set to 15s (`internal/network/signaling.go`; updated all callers)
+- Server certificate fetch responses are capped at 8 KB — a larger body is rejected instead of buffered, so a misbehaving server cannot force a large allocation (`internal/network/signaling.go`; now in `internal/network/certfetch.go`)
+- `DialContext` callbacks use `net.Dialer{}.DialContext(ctx, ...)` instead of `net.Dial(...)` — context cancellation propagates to TCP dial (`internal/network/signaling.go`)
+- Temp files created with `0o600` + `O_EXCL` instead of `os.Create` — prevents world-readable temp files and silent truncation of stale temps (`internal/cli/rx.go`)
+- Warning logged when `ws://` scheme is used — alerts user to unencrypted signaling (`internal/network/signaling.go`)
+- KindText input redacted to `<redacted>` in debug logs — prevents secret leakage via stderr (`internal/cli/tx.go`)
+- Added `readLenPrefixedMax()` with 256-byte limit for trailing hash stream — prevents 1 MiB allocation on corrupt input (`internal/cli/rx.go`)
+- Ephemeral QUIC cert `NotAfter` reduced from 24h to 2h — limits exposure window on leaked key (`internal/cli/tx.go`)
+- Windows config path uses `os.UserConfigDir()` instead of `os.Getenv("APPDATA")` — handles unset/tampered `APPDATA` gracefully (`internal/config/config.go`)
+- `writeError` logs failures at `slog.Debug` instead of silent discard (`internal/server/server.go`)
 - Hole punch error messages made actionable: include candidate counts, address family, and timeout info instead of redundant "UDP hole punch" repetition (`internal/network/network.go`, `internal/cli/tx.go`, `internal/cli/rx.go`)
 
 ### Removed
 
-- **SUM-10:** Deleted five stale `TestSQLiteStore*` functions — relics from the removed SQLite backend; `TestMemoryStore*` already covers the same paths (`internal/server/server_test.go`)
+- Deleted five stale `TestSQLiteStore*` functions — relics from the removed SQLite backend; `TestMemoryStore*` already covers the same paths (`internal/server/server_test.go`)
 
 ### Documentation
 
@@ -429,7 +458,7 @@ if err != nil {
 - Tagged all 10 consolidated audit findings as `[OPEN]` / `[CLOSED]` / `[WON'T FIX]` in `docs/audits/2026-06-07-summary.md`
 - Moved audit report to `docs/audits/audit-sonnet-4-6-2026-06-11.md`
 - Updated `BLUEPRINT.md` version, `CONTEXT.md` and `README.md` Windows config path notes
-- Documented SUM-01 (channel ID space), SUM-03 (hash-to-curve timing) as accepted design decisions with rationale
+- Documented the channel ID space and hash-to-curve timing trade-offs as accepted design decisions with rationale in `docs/audits/2026-06-07-summary.md`
 
 ## [v0.16.0] - 2026-06-10
 
@@ -451,7 +480,7 @@ if err != nil {
 ### Removed
 
 - `DialQUIC` and `ListenQUIC` functions from `internal/network/network.go` — all callers now use `RaceQUIC`
-- `TestDialAndListenQUIC` replaced with `TestRaceQUIC` (`internal/network/network_internal_test.go`)
+- `TestDialAndListenQUIC` replaced with `TestRaceQUIC` (`internal/network/network-internal_test.go`)
 - All e2e test references to `DialQUIC`/`ListenQUIC` migrated to `RaceQUIC` (`e2e/integration_test.go`, `e2e/verify_negotiation_test.go`)
 
 ### Fixed
@@ -492,7 +521,7 @@ if err != nil {
 ### Fixed
 
 - SAS error messages: "received SAS_OK but got no answer" now reads as proper sentence (`internal/cli/sas_test.go`)
-- Unit tests updated to match new message format (`internal/cli/cancel_test.go`, `internal/cli/tx_unit_test.go`, `internal/cli/unit_test.go`)
+- Unit tests updated to match new message format (`internal/cli/cancel_test.go`, `internal/cli/tx-unit_test.go`, `internal/cli/unit_test.go`)
 
 ## [v0.14.2] - 2026-06-10
 
@@ -507,14 +536,14 @@ if err != nil {
 - Relay defer did not close the peer's WebSocket on disconnect, leaving the peer's `ReadJSON` stuck forever (`internal/server/server.go`)
 - Port-reuse TOCTOU race in test helpers: `Listen(":0")` → `Close()` → `Serve(port)` could reuse a freed port (`internal/server/server.go`, `internal/network/signaling_test.go`)
 - Transfer code printed before `Allocate()` completed, allowing the receiver to join a non-existent channel (`internal/cli/tx.go`)
-- Package-level globals (`quietMode`, `ipv4Only`, `ipv6Only`) leaked between tests via `testscript` subprocesses and `ExecuteArgs` (`internal/cli/transfer_integration_test.go`)
+- Package-level globals (`quietMode`, `ipv4Only`, `ipv6Only`) leaked between tests via `testscript` subprocesses and `ExecuteArgs` (`internal/cli/transfer-integration_test.go`)
 - Debug logging calls (`logf`, `logBlob`) left in `server.go` and `signaling.go` from earlier diagnosis
 
 ### Added
 
 - `join-rate` and `join-burst` server flags for independent join rate limiting
-- Tests for `newStreamBar`, `barHumanizeBytes`, `cancelMessage`, `newHashBar`, `openTTY` (`internal/cli/stream_bar_test.go`, `internal/cli/tx_unit_test.go`, `internal/cli/tty_unix_test.go`)
-- Tests for `CertExpiryInfo` and `LogCertExpiry` (`internal/config/cert_expiry_test.go`)
+- Tests for `newStreamBar`, `barHumanizeBytes`, `cancelMessage`, `newHashBar`, `openTTY` (`internal/cli/stream-bar_test.go`, `internal/cli/tx-unit_test.go`, `internal/cli/tty-unix_test.go`)
+- Tests for `CertExpiryInfo` and `LogCertExpiry` (`internal/config/cert-expiry_test.go`)
 - `internal/cli` now at 80.0%, `internal/config` at 88.2% coverage
 
 ### Removed
@@ -624,7 +653,7 @@ if err != nil {
 
 ### Changed
 
-- Progress bar style: file bar from hash/pipes (`|##########.....|`) to equals/brackets (`[==========-----]`), stream bar from dots/hash (`|..###..........|`) to arrows/brackets (`[--<=>----------]`) (`internal/cli/stream_bar.go`, `internal/cli/tx.go`)
+- Progress bar style: file bar from hash/pipes (`|##########.....|`) to equals/brackets (`[==========-----]`), stream bar from dots/hash (`|..###..........|`) to arrows/brackets (`[--<=>----------]`) (`internal/cli/stream-bar.go`, `internal/cli/tx.go`)
 - All user-facing strings rewritten to ISO 24495-1:2023 plain language: expanded abbreviations (cpace → CPace, udp → UDP, quic → QUIC, recv → receive), added specific error causes, and replaced generic errors with clear next steps (20 files across cli, crypto, network, server, transfer)
 
 ### Fixed
@@ -661,26 +690,26 @@ if err != nil {
 
 ### Security
 
-- `internal/server/server.go`: Fixed TOCTOU race in `handleJoin` that allowed two receivers to join the same channel (C-01). Check and add now happen under a single mutex lock.
-- `internal/network/network.go`, `signaling.go`: Replaced string comparison with `crypto/subtle.ConstantTimeCompare` for TLS cert fingerprint pinning, closing a timing side channel (H-01).
-- `internal/network/network.go`: Implemented proper deadline tracking in `muxedConn` (SetDeadline/SetReadDeadline/SetWriteDeadline) to prevent goroutine leaks on stalled peers (H-02).
-- `internal/crypto/crypto.go`: Changed `Identicon` to return `(string, error)` instead of panicking on short input (H-03).
-- `internal/crypto/crypto.go`: Replaced `padTo32` silent truncation with `big.Int.FillBytes` for guaranteed fixed-size output (M-01).
-- `internal/server/store.go`: Added expiry checks to `StoreBlob` and `FetchBlob` to reject operations on expired channels (M-02).
-- `internal/network/signaling.go`: Rewrote `FetchServerFingerprint` to use an HTTPS GET to `/cert` instead of a wasteful double WebSocket connection (M-03).
+- `internal/server/server.go`: Fixed TOCTOU race in `handleJoin` that allowed two receivers to join the same channel. Check and add now happen under a single mutex lock.
+- `internal/network/network.go`, `signaling.go`: Replaced string comparison with `crypto/subtle.ConstantTimeCompare` for TLS cert fingerprint pinning, closing a timing side channel.
+- `internal/network/network.go`: Implemented proper deadline tracking in `muxedConn` (SetDeadline/SetReadDeadline/SetWriteDeadline) to prevent goroutine leaks on stalled peers.
+- `internal/crypto/crypto.go`: Changed `Identicon` to return `(string, error)` instead of panicking on short input.
+- `internal/crypto/crypto.go`: Replaced `padTo32` silent truncation with `big.Int.FillBytes` for guaranteed fixed-size output.
+- `internal/server/store.go`: Added expiry checks to `StoreBlob` and `FetchBlob` to reject operations on expired channels.
+- `internal/network/signaling.go`: Rewrote `FetchServerFingerprint` to use an HTTPS GET to `/cert` instead of a wasteful double WebSocket connection.
 - `internal/server/server.go`: Changed `/cert` endpoint to serve PEM format (`application/x-pem-file`) instead of raw DER, so users can inspect it directly with `curl -k https://host:4376/cert`.
-- `internal/server/ratelimit.go`: Added `slog.Warn` logging when salt rotation fails on `rand.Read` error (M-04).
-- `internal/server/server.go`: Added rate limiting to the `/cert` endpoint using the existing `RateLimiter` (M-05).
-- `internal/config/config.go`: Changed config directory fallback from `"."` to `/tmp/hermod-<uid>` when `UserHomeDir` fails (M-06).
-- `internal/cli/tx.go`: Moved transfer code output from stdout to stderr to prevent log capture of the PAKE passphrase (M-07).
+- `internal/server/ratelimit.go`: Added `slog.Warn` logging when salt rotation fails on `rand.Read` error.
+- `internal/server/server.go`: Added rate limiting to the `/cert` endpoint using the existing `RateLimiter`.
+- `internal/config/config.go`: Changed config directory fallback from `"."` to `/tmp/hermod-<uid>` when `UserHomeDir` fails.
+- `internal/cli/tx.go`: Moved transfer code output from stdout to stderr to prevent log capture of the PAKE passphrase.
 
 ### Changed
 
-- `CONTEXT.md`: Documented H-04 design rationale for storing server private key in config.yaml
+- `CONTEXT.md`: Documented the design rationale for storing the server private key in config.yaml
 
 ### Fixed
 
-- All test helpers that capture the transfer code now redirect both stdout and stderr to the same pipe (M-07 compatibility)
+- All test helpers that capture the transfer code now redirect both stdout and stderr to the same pipe
 
 ## [0.10.2] - 2026-06-07
 
@@ -706,7 +735,7 @@ if err != nil {
 
 ### Fixed
 
-- Remove `(L-05)` security-audit tag from `trust --fingerprint` flag help text in `trust.go`
+- Remove the security-audit tag from the `trust --fingerprint` flag help text in `trust.go`
 
 ## [0.10.0] - 2026-05-31
 
@@ -717,7 +746,7 @@ if err != nil {
 ### Added
 
 - `-q`/`--quiet` global flag that suppresses all status output while always showing errors
-- `streamBar` type with pv-style bounce progress bar that resizes with the terminal (`internal/cli/stream_bar.go`)
+- `streamBar` type with pv-style bounce progress bar that resizes with the terminal (`internal/cli/stream-bar.go`)
 
 ### Changed
 
@@ -753,20 +782,20 @@ if err != nil {
 
 ## [0.8.1] - 2026-05-30
 
-- **why:** Fix all LOW severity findings from the claude-sonnet-4-6 security audit
+- **why:** Fix all low-severity findings from the claude-sonnet-4-6 security audit
 - **model:** github-copilot/claude-sonnet-4.6
 - **tags:** security, fix, crypto, server, network, cli
 
 ### Fixed
 
-- SAS context binding — `ExportKeyingMaterial` now binds the channel ID as context (L-01)
-- Ephemeral and server certificates switched from RSA-2048 to ECDSA P-256 (L-02)
-- `randScalar` replaced biased modular reduction with true rejection sampling (L-03)
-- `handleJoin` rejects a second receiver on the same channel (L-04)
-- `hermod trust` gained `--fingerprint` for pre-known fingerprint verification (L-05)
-- WebSocket upgrader now blocks browser cross-origin connections (L-06)
-- `HolePunch` accepts a CPace-derived 4-byte nonce making probe packets session-unique (L-07)
-- `SignalingClient.WithContext` goroutine now exits on `Close()` via a `done` channel (L-08)
+- SAS context binding — `ExportKeyingMaterial` now binds the channel ID as context
+- Ephemeral and server certificates switched from RSA-2048 to ECDSA P-256
+- `randScalar` replaced biased modular reduction with true rejection sampling
+- `handleJoin` rejects a second receiver on the same channel
+- `hermod trust` gained `--fingerprint` for pre-known fingerprint verification
+- WebSocket upgrader now blocks browser cross-origin connections
+- `HolePunch` accepts a CPace-derived 4-byte nonce making probe packets session-unique
+- `SignalingClient.WithContext` goroutine now exits on `Close()` via a `done` channel
 
 ## [0.8.0] - 2026-05-30
 
@@ -776,30 +805,30 @@ if err != nil {
 
 ### Fixed
 
-- Server certificate is now non-CA with 1-year validity and startup expiry warnings (M-01)
-- Endpoint bundles bind the channel ID as AES-GCM AAD (M-02)
-- Rate-limiter bucket map pruned every 10 minutes via background ticker (M-03)
-- `handleJoin` rejects receivers for non-existent channels (M-05)
-- `/cert` endpoint now correctly serves the DER-encoded server certificate (M-06)
-- All transfer kinds compute SHA-256 in parallel during streaming with trailing metadata (M-07)
+- Server certificate is now non-CA with 1-year validity and startup expiry warnings
+- Endpoint bundles bind the channel ID as AES-GCM AAD
+- Rate-limiter bucket map pruned every 10 minutes via background ticker
+- `handleJoin` rejects receivers for non-existent channels
+- `/cert` endpoint now correctly serves the DER-encoded server certificate
+- All transfer kinds compute SHA-256 in parallel during streaming with trailing metadata
 
 ## [0.7.5] - 2026-05-30
 
-- **why:** Fix H-02 timing side channel — try-and-increment hash-to-curve leaks loop count via timing
+- **why:** Close a timing side channel — try-and-increment hash-to-curve leaks loop count via timing
 - **model:** github-copilot/claude-sonnet-4.6
 - **tags:** security, crypto, cpace, rfc9380, sswu, timing-side-channel
 
 ### Fixed
 
-- Replaced try-and-increment `cpaceGenerator` with RFC 9380 `P256_XMD:SHA-256_SSWU_RO_` constant-branch hash-to-curve implementation in `internal/crypto/hash_to_curve.go`
+- Replaced try-and-increment `cpaceGenerator` with RFC 9380 `P256_XMD:SHA-256_SSWU_RO_` constant-branch hash-to-curve implementation in `internal/crypto/hash-to-curve.go`
 - Added `filippo.io/nistec v0.0.4` dependency
 - All five RFC 9380 Appendix J.1.1 test vectors pass
 
 ## [0.7.4] - 2026-05-30
 
-- **why:** Security audit H-01 — CPace role parameter was silently dropped, leaving role domain separation unimplemented
+- **why:** Security audit finding — CPace role parameter was silently dropped, leaving role domain separation unimplemented
 - **model:** github-copilot/claude-sonnet-4.6
-- **tags:** security, crypto, cpace, pake, h01
+- **tags:** security, crypto, cpace, pake
 
 ### Fixed
 
@@ -808,7 +837,7 @@ if err != nil {
 
 ## [0.7.3] - 2026-05-30
 
-- **why:** Fix H-03 — transfer code wordlist had insufficient entropy and two selection defects
+- **why:** The transfer code wordlist had insufficient entropy and two selection defects
 - **model:** github-copilot/claude-sonnet-4.6
 - **tags:** security, crypto, entropy, wordlist
 
@@ -820,9 +849,9 @@ if err != nil {
 
 ## [0.7.2] - 2026-05-30
 
-- **why:** Critical path traversal vulnerability (C-01) allowed writing files outside the receiver's destination directory
+- **why:** A critical path traversal vulnerability allowed writing files outside the receiver's destination directory
 - **model:** github-copilot/claude-sonnet-4.6
-- **tags:** security, fix, c-01, path-traversal
+- **tags:** security, fix, path-traversal
 
 ### Fixed
 
@@ -838,7 +867,7 @@ if err != nil {
 
 ### Added
 
-- `requireTrustedServer` in `internal/cli/server_trust.go` returns the pinned SHA-256 fingerprint or fails with actionable error
+- `requireTrustedServer` in `internal/cli/server-trust.go` returns the pinned SHA-256 fingerprint or fails with actionable error
 - Check wired into `runTx` and `runRx` before any network call
 
 ### Fixed

@@ -17,7 +17,7 @@
 ├── CHANGELOG.md                       # User-facing release notes
 ├── CODEBASE.md                        # This file — physical implementation mapping
 ├── CONTRIBUTING.md                    # Developer guide: build, test, scripts, release workflow
-├── VERSION                            # Current version string (1.2.4)
+├── VERSION                            # Current version string (1.2.5)
 ├── go.mod                             # Go module definition and dependencies
 ├── go.sum                             # Dependency checksums
 ├── .gitignore                         # Ignored build artifacts and temp files
@@ -27,6 +27,7 @@
 ├── demo.sh                            # Demo script
 ├── lint_test.go                       # Dead code and staticcheck test harness
 ├── script-refs_test.go                # Guard: script paths in CI and agent files resolve on disk
+├── shorthand-refs_test.go             # Guard: Go sources state intent, not audit finding labels
 ├── LICENSE
 │
 ├── cmd/
@@ -329,6 +330,7 @@ internal/cli/
 |------|-------|
 | `lint_test.go` | Dead code check, staticcheck unused symbols |
 | `script-refs_test.go` | Script paths referenced by `release.yml`, `AGENTS.md`, and `vibe.md` exist and are executable |
+| `shorthand-refs_test.go` | Go sources state intent in plain language instead of citing audit finding labels |
 | `internal/cli/unit_test.go` | CLI helper unit tests |
 | `internal/cli/tx-unit_test.go` | TX command helper unit tests |
 | `internal/cli/cancel_test.go` | Cancellation logic tests |
